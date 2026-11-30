@@ -20,22 +20,27 @@ const PORT = process.env.PORT || 3000;
 
 const allowedOrigins = [
   'http://localhost:4200',
-  'https://ai-medical-symptoms-analyzer.vercel.app',
-  'https://ai-medical-symptoms-analyzer-ip7bbobqm.vercel.app'
+  'https://ai-medical-symptoms-analyzer.vercel.app'
 ];
 
 // Connect to MongoDB
 connectDB();
 
 // Middleware
-// app.use(cors({ origin: ['http://localhost:4200','https://ai-medical-symptoms-analyzer-ip7bbobqm.vercel.app'], credentials: true }));
-
 app.use(cors({
-  origin: allowedOrigins,
-  credentials: true,
+  origin: function (origin, callback) {
+    if (!origin || allowedOrigins.includes(origin)) {
+      callback(null, true);
+    } else {
+      callback(new Error('Not allowed by CORS'));
+    }
+  },
   methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
-  allowedHeaders: ['Content-Type', 'Authorization']
+  allowedHeaders: ['Content-Type', 'Authorization'],
+  credentials: true
 }));
+
+app.options(/.*/, cors());
 
 app.use(express.json({ limit: '10mb' })); // Support base64 image uploads
 app.use(express.urlencoded({ extended: true, limit: '10mb' }));
