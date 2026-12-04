@@ -23,13 +23,13 @@ const allowedOrigins = [
   'https://ai-medical-symptoms-analyzer.vercel.app'
 ];
 
-// Connect to MongoDB
-connectDB();
-
-// Middleware
-app.use(cors({
+const corsOptions = {
   origin: function (origin, callback) {
-    if (!origin || allowedOrigins.includes(origin)) {
+    if (
+      !origin ||
+      allowedOrigins.includes(origin) ||
+      /^https:\/\/ai-medical-symptoms-analyzer.*\.vercel\.app$/.test(origin)
+    ) {
       callback(null, true);
     } else {
       callback(new Error('Not allowed by CORS'));
@@ -38,9 +38,14 @@ app.use(cors({
   methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
   allowedHeaders: ['Content-Type', 'Authorization'],
   credentials: true
-}));
+};
 
-app.options(/.*/, cors());
+// Connect to MongoDB
+connectDB();
+
+// Middleware
+app.use(cors(corsOptions));
+app.options('*', cors(corsOptions));
 
 app.use(express.json({ limit: '10mb' })); // Support base64 image uploads
 app.use(express.urlencoded({ extended: true, limit: '10mb' }));
